@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1200, initial-scale=1.0">
+    <title>Transport Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Google Fonts for Apple-like typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="brand-title">Transport <span class="highlight">Management System</span></h2>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li><a href="#" class="nav-item active" data-target="overview">Overview</a></li>
+                    <li><a href="#" class="nav-item" data-target="vehicles">Vehicles</a></li>
+                    <li><a href="#" class="nav-item" data-target="drivers">Drivers</a></li>
+                    <li><a href="#" class="nav-item" data-target="routes">Routes</a></li>
+                    <li><a href="#" class="nav-item" data-target="trips">Trips</a></li>
+                    <li><a href="#" class="nav-item" data-target="passengers">Passengers</a></li>
+                    <li><a href="#" class="nav-item" data-target="bookings">Bookings</a></li>
+                    <li><a href="#" class="nav-item" data-target="payments">Payments</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-footer">
+                <span class="status-indicator"></span> System Online
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+
+            <!-- 1. OVERVIEW / DASHBOARD -->
+            <section id="overview" class="content-section active">
+                <header class="section-header flex-between">
+                    <div>
+                        <h1>Dashboard Overview</h1>
+                        <p>Real-time metrics and operational activity</p>
+                    </div>
+                    <div class="live-status-pill">
+                        <span class="live-dot"></span> Live Operations
+                    </div>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="stat-card card-vehicles">
+                        <div class="stat-header">
+                            <span class="stat-label">Total Vehicles</span>
+                            <span class="stat-tag tag-blue">Fleet</span>
+                        </div>
+                        <p class="stat-value" id="stat-vehicles">--</p>
+                        <span class="stat-subtext">Registered vehicles</span>
+                    </div>
+
+                    <div class="stat-card card-drivers">
+                        <div class="stat-header">
+                            <span class="stat-label">Total Drivers</span>
+                            <span class="stat-tag tag-purple">Staff</span>
+                        </div>
+                        <p class="stat-value" id="stat-drivers">--</p>
+                        <span class="stat-subtext">Licensed drivers</span>
+                    </div>
+
+                    <div class="stat-card card-trips">
+                        <div class="stat-header">
+                            <span class="stat-label">Total Trips</span>
+                            <span class="stat-tag tag-orange">Routes</span>
+                        </div>
+                        <p class="stat-value" id="stat-trips">--</p>
+                        <span class="stat-subtext">Scheduled & completed</span>
+                    </div>
+
+                    <div class="stat-card card-bookings">
+                        <div class="stat-header">
+                            <span class="stat-label">Total Bookings</span>
+                            <span class="stat-tag tag-cyan">Tickets</span>
+                        </div>
+                        <p class="stat-value" id="stat-bookings">--</p>
+                        <span class="stat-subtext">Passenger reservations</span>
+                    </div>
+
+                    <div class="stat-card card-revenue highlight">
+                        <div class="stat-header">
+                            <span class="stat-label">Total Revenue</span>
+                            <span class="stat-tag tag-green">Earnings</span>
+                        </div>
+                        <p class="stat-value" id="stat-revenue">₹0.00</p>
+                        <span class="stat-subtext">Completed payments</span>
+                    </div>
+                </div>
+
+                <div class="dashboard-tables-grid">
+                    <div class="card dashboard-card">
+                        <div class="card-header-styled">
+                            <h3>Recent Bookings</h3>
+                            <span class="badge completed">Latest</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr><th>ID</th><th>Passenger</th><th>Route</th><th>Seat</th><th>Status</th></tr>
+                                </thead>
+                                <tbody id="recent-bookings-tbody">
+                                    <tr><td colspan="5" class="text-center">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card dashboard-card">
+                        <div class="card-header-styled">
+                            <h3>Recent Trips</h3>
+                            <span class="badge in-progress">Active</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr><th>ID</th><th>Vehicle</th><th>Driver</th><th>Route</th><th>Status</th></tr>
+                                </thead>
+                                <tbody id="recent-trips-tbody">
+                                    <tr><td colspan="5" class="text-center">Loading...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. VEHICLES -->
+            <section id="vehicles" class="content-section">
+                <header class="section-header flex-between">
+                    <div>
+                        <h1>Vehicle Management</h1>
+                        <p>Manage fleet vehicles, types, capacities, and availability</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('vehicleModal', 'add')">+ Add Vehicle</button>
+                </header>
+
+                <div class="toolbar">
+                    <input type="text" id="search-vehicles" placeholder="Search vehicles by number, type, status..." oninput="filterTable('vehicles')">
+                </div>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>ID</th><th>Vehicle Number</th><th>Type</th><th>Capacity</th><th>Status</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="vehicles-tbody">
+                                <tr><td colspan="6" class="text-center">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. DRIVERS -->
+            <section id="drivers" class="content-section">
+                <header class="section-header flex-between">
+                    <div>
+                        <h1>Driver Management</h1>
+                        <p>Manage driver profiles, licenses, experience, and status</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('driverModal', 'add')">+ Add Driver</button>
+                </header>
+
+                <div class="toolbar">
+                    <input type="text" id="search-drivers" placeholder="Search drivers by name, phone, license..." oninput="filterTable('drivers')">
+                </div>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>ID</th><th>Name</th><th>Phone</th><th>License Number</th><th>Experience (Years)</th><th>Status</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="drivers-tbody">
+                                <tr><td colspan="7" class="text-center">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. ROUTES -->
+            <section id="routes" class="content-section">
+                <header class="section-header flex-between">
+                    <div>
+                        <h1>Route Management</h1>
+                        <p>Manage transit routes, distances, and estimated durations</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('routeModal', 'add')">+ Add Route</button>
+                </header>
+
+                <div class="toolbar">
+                    <input type="text" id="search-routes" placeholder="Search routes by source or destination..." oninput="filterTable('routes')">
+                </div>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>ID</th><th>Source</th><th>Destination</th><th>Distance (km)</th><th>Estimated Duration</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="routes-tbody">
+                                <tr><td colspan="6" class="text-center">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. TRIPS -->
+            <section id="trips" class="content-section">
+                <header class="section-header flex-between">
+                    <div>
+                        <h1>Trip Management</h1>
+                        <p>Schedule trips, assign vehicles, drivers, routes, and monitor status</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('tripModal', 'add')">+ Create Trip</button>
+                </header>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>ID</th><th>Vehicle</th><th>Driver</th><th>Route</th><th>Departure</th><th>Arrival</th><th>Status</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="trips-tbody">
+                                <tr><td colspan="8" class="text-center">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. PASSENGERS -->
+            <section id="passengers" class="content-section">
+                <header class="section-header flex-between">
+                    <div>
+                        <h1>Passenger Management</h1>
+                        <p>Manage registered passengers, contact details, and records</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('passengerModal', 'add')">+ Register Passenger</button>
+                </header>
+
+                <div class="toolbar">
+                    <input type="text" id="search-passengers" placeholder="Search passengers by name, phone, email..." oninput="filterTable('passengers')">
+                </div>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>ID</th><th>Passenger Name</th><th>Phone</th><th>Email</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="passengers-tbody">
+                                <tr><td colspan="5" class="text-center">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. BOOKINGS -->
+            <section id="bookings" class="content-section">
+                <header class="section-header flex-between">
+                    <div>
+                        <h1>Booking Management</h1>
+                        <p>Manage passenger ticket bookings, seat assignments, and status</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('bookingModal', 'add')">+ Create Booking</button>
+                </header>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>ID</th><th>Passenger</th><th>Trip ID</th><th>Route</th><th>Seat No</th><th>Booking Date</th><th>Status</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="bookings-tbody">
+                                <tr><td colspan="8" class="text-center">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8. PAYMENTS -->
+            <section id="payments" class="content-section">
+                <header class="section-header flex-between">
+                    <div>
+                        <h1>Payment Management</h1>
+                        <p>Track booking payments, methods, amounts, and statuses</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal('paymentModal', 'add')">+ Record Payment</button>
+                </header>
+
+                <div class="card">
+                    <div class="table-responsive">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>ID</th><th>Booking ID</th><th>Passenger</th><th>Amount (₹)</th><th>Method</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="payments-tbody">
+                                <tr><td colspan="8" class="text-center">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="toast" class="toast"></div>
+
+    <!-- MODALS FORMS -->
+
+    <!-- Vehicle Modal -->
+    <div id="vehicleModal" class="modal">
+        <div class="modal-content">
+            <h2 id="vehicleModalTitle">Add Vehicle</h2>
+            <form id="vehicleForm" onsubmit="saveVehicle(event)">
+                <input type="hidden" id="vehicle_id">
+                <div class="form-group">
+                    <label>Vehicle Number</label>
+                    <input type="text" id="vehicle_number" required placeholder="e.g., DL-01-AB-1234">
+                </div>
+                <div class="form-group">
+                    <label>Vehicle Type</label>
+                    <select id="vehicle_type">
+                        <option value="Bus">Bus</option>
+                        <option value="Van">Van</option>
+                        <option value="Minibus">Minibus</option>
+                        <option value="Coach">Coach</option>
+                        <option value="Car">Car</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Capacity</label>
+                    <input type="number" id="capacity" required min="1" placeholder="e.g., 40">
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="vehicle_status">
+                        <option value="Available">Available</option>
+                        <option value="On Trip">On Trip</option>
+                        <option value="Maintenance">Maintenance</option>
+                        <option value="Out of Service">Out of Service</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('vehicleModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Vehicle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Driver Modal -->
+    <div id="driverModal" class="modal">
+        <div class="modal-content">
+            <h2 id="driverModalTitle">Add Driver</h2>
+            <form id="driverForm" onsubmit="saveDriver(event)">
+                <input type="hidden" id="driver_id">
+                <div class="form-group">
+                    <label>Driver Name</label>
+                    <input type="text" id="driver_name" required placeholder="Full Name">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="driver_phone" required placeholder="Phone">
+                </div>
+                <div class="form-group">
+                    <label>License Number</label>
+                    <input type="text" id="license_number" required placeholder="License No">
+                </div>
+                <div class="form-group">
+                    <label>Experience (Years)</label>
+                    <input type="number" id="experience" required min="0" placeholder="Years">
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="driver_status">
+                        <option value="Available">Available</option>
+                        <option value="On Trip">On Trip</option>
+                        <option value="On Leave">On Leave</option>
+                        <option value="Suspended">Suspended</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('driverModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Driver</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Route Modal -->
+    <div id="routeModal" class="modal">
+        <div class="modal-content">
+            <h2 id="routeModalTitle">Add Route</h2>
+            <form id="routeForm" onsubmit="saveRoute(event)">
+                <input type="hidden" id="route_id">
+                <div class="form-group">
+                    <label>Source</label>
+                    <input type="text" id="source" required placeholder="Starting City">
+                </div>
+                <div class="form-group">
+                    <label>Destination</label>
+                    <input type="text" id="destination" required placeholder="Ending City">
+                </div>
+                <div class="form-group">
+                    <label>Distance (km)</label>
+                    <input type="number" step="0.01" id="distance" required placeholder="Distance">
+                </div>
+                <div class="form-group">
+                    <label>Estimated Duration</label>
+                    <input type="text" id="estimated_duration" required placeholder="e.g., 3h 45m">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('routeModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Route</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Trip Modal -->
+    <div id="tripModal" class="modal">
+        <div class="modal-content">
+            <h2 id="tripModalTitle">Create Trip</h2>
+            <form id="tripForm" onsubmit="saveTrip(event)">
+                <input type="hidden" id="trip_id">
+                <div class="form-group">
+                    <label>Vehicle</label>
+                    <select id="trip_vehicle_id" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Driver</label>
+                    <select id="trip_driver_id" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Route</label>
+                    <select id="trip_route_id" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Departure Time</label>
+                    <input type="datetime-local" id="departure_time" required>
+                </div>
+                <div class="form-group">
+                    <label>Arrival Time</label>
+                    <input type="datetime-local" id="arrival_time" required>
+                </div>
+                <div class="form-group">
+                    <label>Trip Status</label>
+                    <select id="trip_status">
+                        <option value="Scheduled">Scheduled</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('tripModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Trip</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Passenger Modal -->
+    <div id="passengerModal" class="modal">
+        <div class="modal-content">
+            <h2 id="passengerModalTitle">Register Passenger</h2>
+            <form id="passengerForm" onsubmit="savePassenger(event)">
+                <input type="hidden" id="passenger_id">
+                <div class="form-group">
+                    <label>Passenger Name</label>
+                    <input type="text" id="passenger_name" required placeholder="Full Name">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="passenger_phone" required placeholder="Phone">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="passenger_email" required placeholder="Email">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('passengerModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Passenger</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="modal">
+        <div class="modal-content">
+            <h2 id="bookingModalTitle">Create Booking</h2>
+            <form id="bookingForm" onsubmit="saveBooking(event)">
+                <input type="hidden" id="booking_id">
+                <div class="form-group">
+                    <label>Passenger</label>
+                    <select id="booking_passenger_id" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Trip</label>
+                    <select id="booking_trip_id" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Seat Number</label>
+                    <input type="number" id="seat_number" required min="1" placeholder="Seat No">
+                </div>
+                <div class="form-group">
+                    <label>Booking Status</label>
+                    <select id="booking_status">
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('bookingModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <h2 id="paymentModalTitle">Record Payment</h2>
+            <form id="paymentForm" onsubmit="savePayment(event)">
+                <input type="hidden" id="payment_id">
+                <div class="form-group">
+                    <label>Booking</label>
+                    <select id="payment_booking_id" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Amount ($)</label>
+                    <input type="number" step="0.01" id="payment_amount" required placeholder="Amount">
+                </div>
+                <div class="form-group">
+                    <label>Payment Method</label>
+                    <select id="payment_method">
+                        <option value="UPI">UPI</option>
+                        <option value="Card">Card</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Net Banking">Net Banking</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Payment Status</label>
+                    <select id="payment_status">
+                        <option value="Paid">Paid</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Failed">Failed</option>
+                        <option value="Refunded">Refunded</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('paymentModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
